@@ -4,6 +4,34 @@
 - 抱歉，为了可以在 游戏逻辑代码 有编译错误的情况下依旧能够生成代码，需要将相应的system 在 ECDefine.dll 中进行声明
 - 比如声明了相应的System 
 
+1. **Overview**
+
+- System Define 
+    - IJobSystem
+    - IPureSystem
+- System Implement
+    - GameJobSystem
+    - GameExecuteSystem
+
+- **其中以Job开头的定义，在UNING_UNITY_BURST_JOB  定义了的情况下，会使用Unity 的Burst 进行编译，且会交由Unity 的JobSystem 进行调度，否则会在主线程中调度，所以这类System,不能修改全局的状态，只能访问相关的属性**
+- **而 IPureSystem 一定会被主线程调用，适合处理涉及全局状态的改变的任务**
+
+```
+ public abstract unsafe class BaseExecuteSystem : BaseSystem, IExecuteSystem {
+        public void Execute(IContext context){
+            if (BeforeSchedule()) {  DoSchedule(context);  }
+            AfterSchedule(isSucc);
+        }
+        protected virtual bool BeforeSchedule(){ return true;}
+        protected virtual void DoSchedule(IContext context){  context.Schedule(this);  }
+        protected virtual void AfterSchedule(bool isSucc){ }
+    }
+ public partial class GameExecuteSystem :BaseExecuteSystem{   }
+```
+- 你可以Override BeforeSchedule  在正式调度前去设置一下状态，方便在Execute 中访问
+- 你可以Override AfterSchedule  在调度完成后去清理一下状态
+
+2. 更多的描述
 ```
     //Input
     public class InputSystem : IPureSystem {
