@@ -21,3 +21,23 @@
         }
     }
 ```
+- 1.Component 中可以使用的类型
+```   
+   bool
+   float  //注意不支持double 
+   byte
+   sbyte
+   short
+   ushort
+   int
+   uint
+   long
+   ulong
+   Vector2 
+   Vector3 
+   Quaternion 
+   Vector2Int 
+   Vctor3Int
+   EntityRef
+   Entity 
+```
