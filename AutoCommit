@@ -3,4 +3,4 @@ dir="$(cd $(dirname ${BASH_SOURCE[0]}) && pwd)"
 cd $dir/
 git add .
 git commit -m "update wiki" 
-git push 
+#git push 
