@@ -1,4 +1,4 @@
-- ECSDefine 定义需要继承自 **IEvent**
+- 需要在文件 __DllSourceFiles/Tools.UnsafeECS.ECDefine/Src/Unsafe/**Event**.cs 中进行定义, 同时需要继承自 **IEvent**
 - 事件需要的参数以类 public 成员的形式定义,默认参数会添加 Entity* ptr
 ```
     public class OnSkillFire: IEvent{

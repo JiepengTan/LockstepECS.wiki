@@ -1,4 +1,4 @@
-- ECSDefine 定义需要继承自 **IGameComponent**
+- 需要在文件 __DllSourceFiles/Tools.UnsafeECS.ECDefine/Src/Unsafe/**Component**.cs 中进行定义, 同时需要继承自 **IGameComponent**
 ```
     public partial class AssetData : IGameComponent {
         public int AssetId;

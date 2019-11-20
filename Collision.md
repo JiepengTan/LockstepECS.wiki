@@ -1,1 +1,2 @@
-//TODO
+- 需要在文件 __DllSourceFiles/Tools.UnsafeECS.ECDefine/Src/Unsafe/**Event**.cs 中进行定义, 同时需要继承自 **IEvent**
+- //TODO

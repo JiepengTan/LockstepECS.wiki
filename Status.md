@@ -1,51 +1,64 @@
-
+- 需要在文件 __DllSourceFiles/Tools.UnsafeECS.ECDefine/Src/Unsafe/**Status**.cs 中进行定义
+- 其中类型 **GameStateService** 中的 public 成员定义的是在游戏中可以改变的全局变量 
+- 框架会帮你自动进行状态的备份以及还原
 ```
-    public class OnSkillFire: IEvent{
-        public SkillData SkillData;
+     public partial class GameStateService : IServiceState,IGameStateService {
+        // states
+        public bool IsPlaying;
+        public bool IsGameOver;
+        public byte LocalEntityId; 
+
+        // volatile states
+        public int CurScore;
     }
-    public class OnSkillDone: IEvent{
-        public SkillData SkillData;
-    }
 ```
-框架会自动生成相关的Service  
-只需要在相关的Service 中实现相应的事件的响应，或者二次派发亦可，
- 
-```
-    public unsafe partial interface IGameEventService : IService{
-        void OnSkillFire(Entity* ptr
-                ,ref SkillData SkillData             
-            );
-        void OnSkillDone(Entity* ptr
-                ,ref SkillData SkillData             
-            );    
-    } 
-```
-可以在相应的GameExecuteSystem 中调用 RaiseEventXxxx 事件（限制在主线程中调用）
-如：
-```
-    public unsafe partial class SkillSystem : GameExecuteSystem {
-        private LFloat _deltaTime;
-        public void Execute(Entity* ptr,ref SkillData skillData){
-            //skillData.IsFiring = skillMonoData.IsFiring;
-            if (skillData.IsNeedFire) {
-                if (skillData.CdTimer <= 0 && !skillData.IsFiring) {
-                    skillData.CdTimer = skillData.CD;
-                    skillData.IsFiring = true;
-                    skillData.DurationTimer = skillData.Duration;
-                    RaiseEventOnSkillFire(ptr,ref skillData);
-                }
-            }
 
-            skillData.CdTimer -= _deltaTime;
-            if (skillData.IsFiring) {
-                skillData.DurationTimer -= _deltaTime;
-                if (skillData.DurationTimer <= 0) {
-                    skillData.IsFiring = false;
-                    RaiseEventOnSkillDone(ptr,ref skillData);
+- 在相应的System 中可以直接 通过成员_gameStateService 进行数据的读写
+```
+    public unsafe partial class DestroySystem : GameExecuteSystem {
+        public void Execute(Entity* entity, ref BoidState boidState){
+            if (!boidState.IsDied) return;
+            if (!boidState.IsScored) {
+                _gameStateService.CurScore++;// 代码在这里
+                var ptr = _context.GetBoidObstacle(boidState.Killer);
+                if (ptr!= null && ptr->IsActive) {
+                    ptr->Player.Score++;
                 }
-            }
 
-            skillData.IsNeedFire = false;
+                boidState.IsScored = true;
+            }
+            if (boidState.SinkTimer < 0) {
+                _context.PostCmdDestroyEntity(entity);
+            }
+        }  
+        protected override void AfterSchedule(bool isSucc){
+            //assign jobData info
+            _gameStateService.CurEnemyCount = _context.CurBoidCount;// 代码在这里
         }
-      ...
+    }
 ```
+
+- 其中类型 **GameConfigService** 中的 public 成员定义的是在游戏中的简单配置，在游戏加载后就不再变动，
+- 框架会自动帮你生成相关的ScriptObject 方便进行配置（其中使用到的类型只需要声明有这样的一个类型，仅需编译通过即可）
+```
+
+    public class CollisionConfig { }//仅需在这里给出声明，相应的定义可以放到Game.Model dll 中
+    public class Msg_G2C_GameStartInfo { }//仅需在这里给出声明，相应的定义可以放到Game.Model dll 中
+    public class ConfigPlayerInfo{}//仅需在这里给出声明，相应的定义可以放到Game.Model dll 中
+    public partial class GameConfigService : IServiceState,IGameConfigService {
+        public string RelPath;//保留给框架使用 
+        public string RecorderFilePath;//保留给框架使用 
+        public string DumpStrPath;//保留给框架使用 
+        public CollisionConfig CollisionConfig;//保留给框架使用 
+        public Msg_G2C_GameStartInfo ClientModeInfo;//保留给框架使用 
+
+        public int MaxPlayerCount;
+
+        public List<ConfigPlayerInfo> PlayerInfos;
+    }
+```
+
+- 相应的配置文件在目录 Resources/Config/UnityGameConfig.asset
+- 如果修改了配置，请点击ToJson按钮，生成运行时数据
+![GameConfig.png](https://upload-images.jianshu.io/upload_images/11593954-fd05347f1d4b6572.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
