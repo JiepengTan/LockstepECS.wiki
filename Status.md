@@ -13,7 +13,7 @@
     }
 ```
 
-- 在相应的System 中可以直接 通过成员_gameStateService 进行数据的读写
+- 在相应的System 中可以直接 通过成员 **_gameStateService** 进行数据的读写
 ```
     public unsafe partial class DestroySystem : GameExecuteSystem {
         public void Execute(Entity* entity, ref BoidState boidState){
@@ -55,6 +55,25 @@
         public int MaxPlayerCount;
 
         public List<ConfigPlayerInfo> PlayerInfos;
+    }
+```
+
+- 在相应的System 中可以直接 通过成员 **_gameConfigService** 进行数据的读写
+```
+    public unsafe class InitSystem : GameBaseSystem, IInitializeSystem {
+        public void Initialize(IContext context){
+            _context.HasInit = true;
+            var config = _gameConfigService;// 代码在这里
+            int playerId = 0;
+            var count = _globalStateService.ActorCount;
+            for (int i = 0; i < count; i++) {
+                var obstacleInfo = config.PlayerInfos[i % config.PlayerInfos.Count];
+                var entity = _context.PostCmdCreatePlayerCube();
+                entity->Transform.Position = obstacleInfo.Position;
+                //... other codes
+                Debug.Log("Create ObstacleInfos " + entity->Player.LocalId);
+            }
+        }
     }
 ```
 
