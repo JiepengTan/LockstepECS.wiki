@@ -65,10 +65,15 @@
     }
 ```
 - 3.如果该System 继承自 IJobSystem 
+
     - 如果定义了宏 UNING_UNITY_BURST_JOB 该系统将会使用 Unity's Burst compiler 进行编辑并被 Unity's JobSystem 调度（多线程) 
+
     - 如果**没有**定义 UNING_UNITY_BURST_JOB ，则会在主线程中调度，
+
     - 所以为了可以使用Unity Burst，请保证在 该System中是线程安全的，比如不能修改全局变量，或着调用会修改全局变量的函数eg：_DestroyEntity
+
     - 如果不能保证线程安全，请使用 IPureSystem
+    
 - eg: 在ECDefine.dll 中进行声明
 ```
     public class SinkSystem : IJobSystem {
