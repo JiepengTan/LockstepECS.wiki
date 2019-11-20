@@ -3,6 +3,7 @@
 - 生成的代码的主体可以在 __DllSourceFiles/Game.Model/Src/__UnsafeECS/Generated/**CodeGen_System**.cs 看到
 - 抱歉，为了可以在 游戏逻辑代码 有编译错误的情况下依旧能够生成代码，需要将相应的system 在 ECDefine.dll 中进行声明
 - 比如声明了相应的System 
+
 ```
     //Input
     public class InputSystem : IPureSystem {
@@ -68,7 +69,6 @@
     - 如果**没有**定义 UNING_UNITY_BURST_JOB ，则会在主线程中调度，
     - 所以为了可以使用Unity Burst，请保证在 该System中是线程安全的，比如不能修改全局变量，或着调用会修改全局变量的函数eg：_DestroyEntity
     - 如果不能保证线程安全，请使用 IPureSystem
-
 - eg: 在ECDefine.dll 中进行声明
 ```
     public class SinkSystem : IJobSystem {
