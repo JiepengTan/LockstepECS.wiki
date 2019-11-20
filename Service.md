@@ -1,51 +1,12 @@
 
-```
-    public class OnSkillFire: IEvent{
-        public SkillData SkillData;
-    }
-    public class OnSkillDone: IEvent{
-        public SkillData SkillData;
-    }
-```
-框架会自动生成相关的Service  
-只需要在相关的Service 中实现相应的事件的响应，或者二次派发亦可，
- 
-```
-    public unsafe partial interface IGameEventService : IService{
-        void OnSkillFire(Entity* ptr
-                ,ref SkillData SkillData             
-            );
-        void OnSkillDone(Entity* ptr
-                ,ref SkillData SkillData             
-            );    
-    } 
-```
-可以在相应的GameExecuteSystem 中调用 RaiseEventXxxx 事件（限制在主线程中调用）
-如：
-```
-    public unsafe partial class SkillSystem : GameExecuteSystem {
-        private LFloat _deltaTime;
-        public void Execute(Entity* ptr,ref SkillData skillData){
-            //skillData.IsFiring = skillMonoData.IsFiring;
-            if (skillData.IsNeedFire) {
-                if (skillData.CdTimer <= 0 && !skillData.IsFiring) {
-                    skillData.CdTimer = skillData.CD;
-                    skillData.IsFiring = true;
-                    skillData.DurationTimer = skillData.Duration;
-                    RaiseEventOnSkillFire(ptr,ref skillData);
-                }
-            }
+- 需要在文件 __DllSourceFiles/Tools.UnsafeECS.ECDefine/Src/Unsafe/**Service**.cs 中进行声明,
+- 生成的代码的主体可以在 __DllSourceFiles/Game.Model/Src/__UnsafeECS/Generated/**CodeGen_Service_SystemExt**.cs 看到
 
-            skillData.CdTimer -= _deltaTime;
-            if (skillData.IsFiring) {
-                skillData.DurationTimer -= _deltaTime;
-                if (skillData.DurationTimer <= 0) {
-                    skillData.IsFiring = false;
-                    RaiseEventOnSkillDone(ptr,ref skillData);
-                }
-            }
-
-            skillData.IsNeedFire = false;
-        }
-      ...
+- 在ECDefine.dll 中进行声明
+```
+namespace Lockstep.UnsafeECSDefine {
+    public partial class GameStateService : IGameService{}
+    public partial class GameConfigService : IGameService{}
+    public partial class GameEventService : IGameService{}
+}
 ```

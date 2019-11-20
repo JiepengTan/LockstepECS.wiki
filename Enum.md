@@ -1,51 +1,22 @@
-
+- 需要在文件 __DllSourceFiles/Tools.UnsafeECS.ECDefine/Src/Unsafe/**Enum**.cs 中进行定义,
+- 生成的代码的主体可以在 __DllSourceFiles/Game.Model/Src/__UnsafeECS/Generated/**CodeGen_Enum**.cs 看到
+- 之所以放在这里定义，1. 相应的Component中需要用到，后项的代码生成中，可能会生成更多的辅助代码，也可能用于生成相应的Excel 
 ```
-    public class OnSkillFire: IEvent{
-        public SkillData SkillData;
+    public enum EDir {
+        Up =0 ,
+        Left = 1,
+        Down = 2,
+        Right = 3,
+        EnumCount = 4,
     }
-    public class OnSkillDone: IEvent{
-        public SkillData SkillData;
-    }
 ```
-框架会自动生成相关的Service  
-只需要在相关的Service 中实现相应的事件的响应，或者二次派发亦可，
- 
+- 生成的代码
 ```
-    public unsafe partial interface IGameEventService : IService{
-        void OnSkillFire(Entity* ptr
-                ,ref SkillData SkillData             
-            );
-        void OnSkillDone(Entity* ptr
-                ,ref SkillData SkillData             
-            );    
+    public enum EDir : int {
+        Up = 0,
+        Left = 1,
+        Down = 2,
+        Right = 3,
+        EnumCount = 4, 
     } 
-```
-可以在相应的GameExecuteSystem 中调用 RaiseEventXxxx 事件（限制在主线程中调用）
-如：
-```
-    public unsafe partial class SkillSystem : GameExecuteSystem {
-        private LFloat _deltaTime;
-        public void Execute(Entity* ptr,ref SkillData skillData){
-            //skillData.IsFiring = skillMonoData.IsFiring;
-            if (skillData.IsNeedFire) {
-                if (skillData.CdTimer <= 0 && !skillData.IsFiring) {
-                    skillData.CdTimer = skillData.CD;
-                    skillData.IsFiring = true;
-                    skillData.DurationTimer = skillData.Duration;
-                    RaiseEventOnSkillFire(ptr,ref skillData);
-                }
-            }
-
-            skillData.CdTimer -= _deltaTime;
-            if (skillData.IsFiring) {
-                skillData.DurationTimer -= _deltaTime;
-                if (skillData.DurationTimer <= 0) {
-                    skillData.IsFiring = false;
-                    RaiseEventOnSkillDone(ptr,ref skillData);
-                }
-            }
-
-            skillData.IsNeedFire = false;
-        }
-      ...
 ```
